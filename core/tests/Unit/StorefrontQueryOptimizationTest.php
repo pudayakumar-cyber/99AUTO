@@ -61,11 +61,12 @@ class StorefrontQueryOptimizationTest extends TestCase
         $this->assertStringNotContainsString('person@example.test', $doubleQuoted);
     }
 
-    public function test_missing_page_uses_a_distinct_sentinel_from_an_empty_slug(): void
+    public function test_missing_page_uses_a_distinct_sentinel_in_both_lookup_paths(): void
     {
         $helper = file_get_contents(__DIR__.'/../../app/Helpers/Helper.php');
 
         $this->assertStringContainsString(': false;', $helper);
+        $this->assertStringContainsString('$slug = $page ? $page->slug : false;', $helper);
         $this->assertStringContainsString('$slug !== false', $helper);
     }
 }

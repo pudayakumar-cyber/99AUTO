@@ -113,7 +113,8 @@ class Helper
             if (array_key_exists($pageid, self::$menuPageSlugs)) {
                 $slug = self::$menuPageSlugs[$pageid];
             } else {
-                $slug = Page::query()->whereKey($pageid)->value('slug');
+                $page = Page::query()->find($pageid, ['id', 'slug']);
+                $slug = $page ? $page->slug : false;
                 self::$menuPageSlugs[$pageid] = $slug;
             }
 
