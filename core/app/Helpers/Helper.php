@@ -7,6 +7,61 @@ use App\Support\FaqUrl;
 
 class Helper
 {
+    /**
+     * Page slugs used by menu links during the current request.
+     *
+     * False marks a missing page; null remains a valid stored slug so the
+     * route-generation behavior stays identical to the previous Page model lookup.
+     *
+     * @var array<int, string|null|false>
+     */
+    protected static $menuPageSlugs = [];
+
+    /**
+     * Load every custom-page menu target in one query.
+     */
+    public static function primeMenuPageLinks(array $links): void
+    {
+        $pageIds = self::collectMenuPageIds($links);
+        $missingPageIds = array_values(array_diff($pageIds, array_keys(self::$menuPageSlugs)));
+
+        if ($missingPageIds === []) {
+            return;
+        }
+
+        $pages = Page::query()
+            ->whereIn('id', $missingPageIds)
+            ->get(['id', 'slug'])
+            ->pluck('slug', 'id');
+
+        foreach ($missingPageIds as $pageId) {
+            self::$menuPageSlugs[$pageId] = $pages->has($pageId)
+                ? $pages->get($pageId)
+                : false;
+        }
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    protected static function collectMenuPageIds(array $links): array
+    {
+        $pageIds = [];
+
+        foreach ($links as $link) {
+            $type = $link['type'] ?? null;
+
+            if (is_numeric($type) && (int) $type > 0) {
+                $pageIds[] = (int) $type;
+            }
+
+            if (! empty($link['children']) && is_array($link['children'])) {
+                $pageIds = array_merge($pageIds, self::collectMenuPageIds($link['children']));
+            }
+        }
+
+        return array_values(array_unique($pageIds));
+    }
 
  
     public static function renderStarRating($rating, $maxRating = 5)
@@ -55,12 +110,15 @@ class Helper
         } 
         else {
             $pageid = (int)$link["type"];
-            $page = Page::find($pageid);
-            if (!empty($page)) {
-                $href = route('front.page', [$page->slug]);
+            if (array_key_exists($pageid, self::$menuPageSlugs)) {
+                $slug = self::$menuPageSlugs[$pageid];
             } else {
-                $href = '#';
+                $page = Page::query()->find($pageid, ['id', 'slug']);
+                $slug = $page ? $page->slug : false;
+                self::$menuPageSlugs[$pageid] = $slug;
             }
+
+            $href = $slug !== false ? route('front.page', [$slug]) : '#';
         }
 
         return $href;
