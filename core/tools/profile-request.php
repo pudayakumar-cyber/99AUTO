@@ -32,6 +32,13 @@ $kernel->terminate($request, $response);
 
 /** @var SqlQueryProfiler $profiler */
 $profiler = $app->make(SqlQueryProfiler::class);
+$reportPath = $profiler->reportPath();
 
 echo 'HTTP status: '.$response->getStatusCode().PHP_EOL;
-echo 'Report: '.$profiler->reportPath().PHP_EOL;
+
+if ($reportPath === null) {
+    fwrite(STDERR, "The SQL profiler did not create a report. Check the Laravel log for the underlying request error.\n");
+    exit(1);
+}
+
+echo 'Report: '.$reportPath.PHP_EOL;
