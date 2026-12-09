@@ -61,6 +61,16 @@ class StorefrontQueryOptimizationTest extends TestCase
         $this->assertStringNotContainsString('person@example.test', $doubleQuoted);
     }
 
+    public function test_profiler_registers_a_laravel_compatible_listener_closure(): void
+    {
+        $provider = file_get_contents(
+            __DIR__.'/../../app/Providers/AppServiceProvider.php'
+        );
+
+        $this->assertStringContainsString('DB::listen(function', $provider);
+        $this->assertStringNotContainsString("DB::listen([\$profiler, 'record'])", $provider);
+    }
+
     public function test_missing_page_uses_a_distinct_sentinel_in_both_lookup_paths(): void
     {
         $helper = file_get_contents(__DIR__.'/../../app/Helpers/Helper.php');

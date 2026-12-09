@@ -17,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
         if (config('performance.sql_profile_enabled')) {
             $profiler = new SqlQueryProfiler();
             $this->app->instance(SqlQueryProfiler::class, $profiler);
-            DB::listen([$profiler, 'record']);
+            DB::listen(function ($event) use ($profiler) {
+                $profiler->record($event);
+            });
             $this->app->terminating([$profiler, 'writeReport']);
         }
 
