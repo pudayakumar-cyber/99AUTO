@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Support\SqlQueryProfiler;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,13 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot()
     {
+        if (config('performance.sql_profile_enabled')) {
+            $profiler = new SqlQueryProfiler();
+            $this->app->instance(SqlQueryProfiler::class, $profiler);
+            DB::listen([$profiler, 'record']);
+            $this->app->terminating([$profiler, 'writeReport']);
+        }
+
         Paginator::useBootstrap();
 
         $setting = Cache::remember('site_settings', 3600, function () {

@@ -73,7 +73,12 @@ class CatalogController extends Controller
         $minPrice = $request->has('minPrice') ?  ( !empty($request->minPrice) ? PriceHelper::convertPrice($request->minPrice) : null ) : null;
         $maxPrice = $request->has('maxPrice') ?  ( !empty($request->maxPrice) ? PriceHelper::convertPrice($request->maxPrice) : null ) : null;
         $tag = $request->has('tag') ?  ( !empty($request->tag) ? $request->tag : null ) : null;
-        $itemsQuery = Item::with(['category', 'brand'])
+        $itemsQuery = Item::with([
+            'category',
+            'brand',
+            'attributes:id,item_id',
+            'attributes.options:id,attribute_id,price',
+        ])
         ->withAvg('reviews', 'rating')
         
         ->when($category, function ($query, $category) {
@@ -309,7 +314,14 @@ class CatalogController extends Controller
         $make   = $request->make;
         $model  = $request->model;
 
-        $itemsQuery = Item::with(['brand', 'category', 'subcategory', 'childcategory'])
+        $itemsQuery = Item::with([
+            'brand',
+            'category',
+            'subcategory',
+            'childcategory',
+            'attributes:id,item_id',
+            'attributes.options:id,attribute_id,price',
+        ])
             ->withAvg('reviews', 'rating')
             ->whereStatus(1)
             ->when($search, function ($query) use ($search) {

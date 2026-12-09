@@ -502,7 +502,12 @@ class FrontendController extends Controller
             'services' => Service::orderBy('id', 'desc')->get(),
             'campaign_items' => CampaignItem::with([
                 'item' => function ($query) {
-                    $query->with(['category', 'brand'])->withAvg('reviews', 'rating');
+                    $query->with([
+                        'category',
+                        'brand',
+                        'attributes:id,item_id',
+                        'attributes.options:id,attribute_id,price',
+                    ])->withAvg('reviews', 'rating');
                 },
             ])->whereStatus(1)->whereIsFeature(1)->orderBy('id', 'desc')->get(),
             'banner_first' => json_decode($home_customize->banner_first, true),
@@ -524,7 +529,12 @@ class FrontendController extends Controller
 
     private function homepageProductQuery()
     {
-        return Item::with(['category', 'brand'])
+        return Item::with([
+            'category',
+            'brand',
+            'attributes:id,item_id',
+            'attributes.options:id,attribute_id,price',
+        ])
             ->withAvg('reviews', 'rating')
             ->whereStatus(1);
     }
@@ -630,6 +640,8 @@ class FrontendController extends Controller
                     ->with([
                         'category:id,name,slug',
                         'brand:id,name,slug',
+                        'attributes:id,item_id',
+                        'attributes.options:id,attribute_id,price',
                     ])
                     ->withAvg(['reviews as reviews_avg_rating' => function ($query) {
                         $query->where('status', 1);

@@ -2215,6 +2215,7 @@ body_theme4 @endif
 
                             @php
                                 $mobileMenuLinks = json_decode(optional($menus)->menus ?? '[]', true) ?: [];
+                                Helper::primeMenuPageLinks($mobileMenuLinks);
                             @endphp
 
                             <!-- Mobile Menu-->
